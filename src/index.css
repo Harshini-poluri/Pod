@@ -1,0 +1,579 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  The look: a scrapbook page. Flat paper, polaroids, tape, sticky notes and
+  handwriting. Deliberately no gradients, glows or identical rounded cards:
+  paper things have small corners and tight shadows, only buttons are pills.
+*/
+@theme {
+  --color-blush: #fff1f5;
+  --color-hot: #ff4f9a;
+  --color-bubblegum: #ffb3d1;
+  --color-lavender: #c7a6ff;
+  --color-butter: #ffe27a;
+  --color-baby: #a9d8ff;
+  --color-plum: #3b1f3f;
+  --color-night: #1f1226;
+  --color-photo: #fffdf8;
+
+  --font-display: 'Bagel Fat One', ui-rounded, system-ui, sans-serif;
+  --font-hand: 'Patrick Hand', 'Segoe Print', 'Comic Sans MS', cursive;
+  --font-body: 'Nunito', system-ui, sans-serif;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-surface: var(--surface);
+  --color-accent: var(--accent);
+}
+
+:root {
+  color-scheme: light;
+  --paper: #fff1f5;
+  --dot: #f3bfd3;
+  --ink: #3b1f3f; /* deep plum, never pure black */
+  --ink-soft: #6b4a70;
+  --surface: #fffdf8;
+  /* Hot pink is ~3:1 on blush, so pink text and the speaker ring use deeper shades. */
+  --accent: #b8165a;
+  --ring: #d81b6a;
+  --focus: #3b1f3f;
+  --paper-shadow: 0 1px 1px rgb(59 31 63 / 0.18), 0 8px 16px -8px rgb(59 31 63 / 0.35);
+}
+
+/* Night-in mode: black scrapbook paper and milky gel pens. */
+.dark {
+  color-scheme: dark;
+  --paper: #1f1226;
+  --dot: #3a2247;
+  --ink: #ffeaf3;
+  --ink-soft: #e3c4dc;
+  --surface: #2b1638;
+  --accent: #ff9cc6;
+  --ring: #ff4f9a;
+  --focus: #ffe27a;
+  --paper-shadow: 0 1px 1px rgb(0 0 0 / 0.4), 0 10px 18px -8px rgb(0 0 0 / 0.7);
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+  }
+  body {
+    min-height: 100dvh;
+    font-family: var(--font-body);
+    color: var(--ink);
+    /* Dot-grid notebook paper. */
+    background:
+      radial-gradient(var(--dot) 1.2px, transparent 1.5px) 0 0 / 22px 22px,
+      var(--paper);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  ::placeholder {
+    color: #6b4a70;
+    opacity: 1;
+  }
+}
+
+@layer components {
+  .logo {
+    display: inline-block;
+    font-family: var(--font-display);
+    color: var(--accent);
+    line-height: 1;
+    transform: rotate(-3deg);
+  }
+
+  /* Handwriting: notes, captions, section headings. */
+  .hand {
+    font-family: var(--font-hand);
+    line-height: 1.15;
+  }
+  .hand-title {
+    font-family: var(--font-hand);
+    font-size: 1.5rem;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  /* ---------- Buttons: flat pills that press down like a sticker ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 46px;
+    padding: 0.5rem 1.25rem;
+    border-radius: 999px;
+    border: 2px solid var(--ink);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 3px 0 var(--ink);
+    font-family: var(--font-body);
+    font-weight: 800;
+    font-size: 1rem;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 0.12s ease;
+  }
+  .btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 var(--ink);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 var(--ink);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-icon {
+    width: 46px;
+    padding: 0;
+    flex: none;
+  }
+  /* Plum on hot pink is 4.7:1; white on hot pink would fail AA. */
+  .btn-primary {
+    background: #ff4f9a;
+    color: #3b1f3f;
+    border-color: #3b1f3f;
+    box-shadow: 0 3px 0 #3b1f3f;
+  }
+  .btn-primary:hover:not(:disabled) {
+    box-shadow: 0 5px 0 #3b1f3f;
+  }
+  /* A button sitting on cream or yellow paper keeps plum ink in night-in mode too. */
+  .btn-paper {
+    background: #fffdf8;
+    color: #3b1f3f;
+    border-color: #3b1f3f;
+    box-shadow: 0 3px 0 #3b1f3f;
+  }
+  .btn-paper:hover:not(:disabled) {
+    box-shadow: 0 5px 0 #3b1f3f;
+  }
+  .btn[aria-pressed='true']:not(.btn-off) {
+    background: #ffe27a;
+    color: #3b1f3f;
+  }
+  /* Mic or camera switched off, and stop-recording. */
+  .btn-off {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .btn-big {
+    min-height: 60px;
+    padding-inline: 2.2rem;
+    font-size: 1.25rem;
+    transform: rotate(-1.5deg);
+  }
+  .btn-big:hover:not(:disabled) {
+    transform: rotate(-1.5deg) translateY(-2px);
+  }
+  .btn-big:active:not(:disabled) {
+    transform: rotate(-1.5deg) translateY(3px);
+  }
+
+  /* ---------- Paper things ---------- */
+  .tape {
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    width: 92px;
+    height: 26px;
+    margin-left: -46px;
+    background: var(--tape, #c7a6ff);
+    opacity: 0.86;
+    transform: rotate(var(--tape-tilt, -3deg));
+    /* Torn ends. */
+    clip-path: polygon(0 0, 3% 22%, 0 45%, 3% 68%, 0 100%, 100% 100%, 97% 76%, 100% 52%, 97% 28%, 100% 0);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* The polaroid stays cream in both themes, so everything written on it is plum. */
+  .polaroid {
+    --focus: #3b1f3f;
+    position: relative;
+    margin: 0;
+    padding: 10px 10px 0;
+    background: #fffdf8;
+    color: #3b1f3f;
+    border-radius: 3px;
+    box-shadow: var(--paper-shadow);
+    transform: rotate(var(--tilt, 0deg));
+  }
+  .polaroid .photo {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 2px;
+    background: #2b1638;
+  }
+  .polaroid video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .polaroid video.mirror {
+    transform: scaleX(-1);
+  }
+  .polaroid figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 50px;
+    padding: 0 0.5rem;
+    font-family: var(--font-hand);
+    font-size: 1.45rem;
+    line-height: 1;
+  }
+  .polaroid figcaption > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Active speaker: a pulsing pink ring. A flat outline on a pseudo-element,
+     animating only opacity, so it stays cheap next to the video effects. */
+  .polaroid.is-speaking::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border: 5px solid var(--ring);
+    border-radius: 8px;
+    pointer-events: none;
+    animation: ring 1.3s ease-in-out infinite;
+  }
+  .photo-off {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: #3b1f3f;
+  }
+  .photo-off span {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 9vw, 6rem);
+    color: #ffb3d1;
+    line-height: 1;
+  }
+  /* Write-your-name line on the join-screen polaroid. */
+  .caption-input {
+    width: 100%;
+    max-width: 16rem;
+    padding: 0.1rem 0.25rem;
+    border: 0;
+    border-bottom: 2px dashed #6b4a70;
+    background: transparent;
+    color: #3b1f3f;
+    font: inherit;
+    text-align: center;
+  }
+
+  .hand-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #ffe27a;
+    color: #3b1f3f;
+    border: 2px solid #3b1f3f;
+    animation: wiggle 0.9s ease-in-out 3;
+  }
+  .react-float {
+    /* White die-cut edge so the sticker reads over any video. */
+    filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff);
+    position: absolute;
+    bottom: 12%;
+    pointer-events: none;
+    animation: float-up 2.3s ease-out forwards;
+  }
+
+  .note {
+    --focus: #3b1f3f;
+    position: relative;
+    padding: 1.6rem 1.25rem 1.25rem;
+    background: #ffe27a;
+    color: #3b1f3f;
+    border-radius: 2px;
+    box-shadow: var(--paper-shadow);
+    transform: rotate(1.4deg);
+  }
+  .note-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.2rem 0.1rem;
+    border: 0;
+    border-bottom: 2px solid #3b1f3f;
+    border-radius: 0;
+    background: transparent;
+    color: #3b1f3f;
+    font-family: var(--font-hand);
+    font-size: 1.4rem;
+  }
+
+  /* A slip of paper pulled out of the topic jar. */
+  .slip {
+    --focus: #3b1f3f;
+    position: relative;
+    padding: 0.75rem 1rem 0.85rem 1.1rem;
+    background: #fffdf8;
+    color: #3b1f3f;
+    border-left: 6px solid #ff4f9a;
+    border-radius: 2px;
+    box-shadow: var(--paper-shadow);
+    transform: rotate(-0.8deg);
+  }
+
+  /* Toasts are a strip of washi tape with a note on it. */
+  .washi {
+    padding: 0.4rem 1.6rem;
+    background: #c7a6ff;
+    color: #3b1f3f;
+    font-family: var(--font-hand);
+    font-size: 1.3rem;
+    line-height: 1.2;
+    transform: rotate(-1deg);
+    clip-path: polygon(0 0, 1.2% 25%, 0 50%, 1.2% 75%, 0 100%, 100% 100%, 98.8% 75%, 100% 50%, 98.8% 25%, 100% 0);
+  }
+
+  .on-air {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.7rem 0.25rem;
+    background: #fffdf8;
+    color: #3b1f3f;
+    border: 2px solid #3b1f3f;
+    border-radius: 4px;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    line-height: 1;
+    transform: rotate(-2deg);
+  }
+  .on-air i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #d81b6a;
+    animation: blink 1.2s ease-in-out infinite;
+  }
+
+  /* Effects drawer in the room: a sheet of paper. */
+  .sheet {
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    box-shadow: var(--paper-shadow);
+  }
+
+  /* Room grid: sized so every polaroid stays on screen without scrolling. */
+  .tiles {
+    display: grid;
+    gap: 1.6rem 1.5rem;
+    width: 100%;
+    margin: auto;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    max-width: min(100%, calc((100dvh - 230px - var(--rows) * 86px) * 16 / 9 * var(--cols) / var(--rows)));
+  }
+  @media (max-width: 640px) {
+    .tiles {
+      grid-template-columns: 1fr;
+      max-width: 100%;
+    }
+  }
+
+  /* ---------- Effect pickers ---------- */
+  /* Backgrounds are little photo prints laid out a bit unevenly. */
+  .swatch {
+    aspect-ratio: 16 / 9;
+    border: 4px solid #fffdf8;
+    border-radius: 2px;
+    background: #fffdf8 center / cover;
+    color: #3b1f3f;
+    box-shadow: 0 1px 2px rgb(59 31 63 / 0.35);
+    font-family: var(--font-hand);
+    font-size: 1.15rem;
+    cursor: pointer;
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .swatch:nth-child(3n + 1) {
+    transform: rotate(-1.2deg);
+  }
+  .swatch:nth-child(3n) {
+    transform: rotate(1deg);
+  }
+  .swatch:hover {
+    transform: scale(1.06);
+  }
+  .swatch[aria-checked='true'],
+  .emoji-pick[aria-checked='true'] {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .swatch:focus-visible,
+  .emoji-pick:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 4px;
+  }
+  /* Emoji covers come on a sticker sheet. */
+  .sticker-sheet {
+    --ring: #d81b6a;
+    --focus: #3b1f3f;
+    padding: 0.6rem;
+    background: #f1e6ff;
+    border-radius: 10px;
+  }
+  .emoji-pick {
+    aspect-ratio: 1;
+    border: 0;
+    border-radius: 50%;
+    background: #fffdf8;
+    color: #3b1f3f;
+    font-size: 1.45rem;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgb(59 31 63 / 0.3);
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .emoji-pick:hover {
+    transform: scale(1.12) rotate(-6deg);
+  }
+
+  .switch {
+    position: relative;
+    width: 58px;
+    height: 32px;
+    flex: none;
+    border-radius: 999px;
+    border: 2px solid var(--ink);
+    background: var(--surface);
+    cursor: pointer;
+  }
+  .switch::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--ink);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .switch[aria-checked='true'] {
+    background: #ff4f9a;
+    border-color: #3b1f3f;
+  }
+  .switch[aria-checked='true']::after {
+    transform: translateX(26px);
+    background: #3b1f3f;
+  }
+
+  /* The one bit of page-load motion: photos dropped onto the page. */
+  .drop {
+    animation: drop 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+    animation-delay: var(--delay, 0s);
+  }
+  .pop-in {
+    animation: pop-in 0.25s ease-out both;
+  }
+}
+
+@keyframes ring {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+}
+@keyframes wiggle {
+  25% {
+    transform: rotate(-14deg);
+  }
+  75% {
+    transform: rotate(14deg);
+  }
+}
+@keyframes float-up {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.6) rotate(-8deg);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(-30%) scale(1.1) rotate(4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-420%) scale(1) rotate(-6deg);
+  }
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-26px) rotate(calc(var(--tilt, 0deg) * -2)) scale(1.06);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* Respect reduced motion: everything still works, nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .btn:hover:not(:disabled),
+  .btn:active:not(:disabled) {
+    transform: none;
+  }
+  .btn-big,
+  .btn-big:hover:not(:disabled),
+  .btn-big:active:not(:disabled) {
+    transform: rotate(-1.5deg);
+  }
+  .swatch:hover,
+  .emoji-pick:hover {
+    transform: none;
+  }
+  /* Reactions simply appear, then are removed by their timer. */
+  .react-float {
+    opacity: 1;
+  }
+}
